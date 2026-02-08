@@ -23,22 +23,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Create Stripe products and prices (test mode)
 - Set up Cloudflare R2 bucket and upload test template zips
 - Test webhook events via `stripe listen --forward-to`
-- Build "Buy" button and pricing card components (UI, Phase 3)
-- Add "Manage Subscription" link in dashboard (UI, Phase 3)
 
-**Phase 3 — Product Experience:**
-- Sanity Studio setup with Template, Industry, AI Prompt schemas
-- Sanity client + GROQ queries
-- Template browse page with filtering and grid
-- Template detail page with screenshots, prompts preview, purchase CTA
-- User dashboard with purchased templates, subscription status, download history
-- Seed content (3-5 templates, industries, AI prompts)
+**Phase 3 — Remaining Items:**
+- ISR caching on template browse/detail pages (60-second revalidation)
+- "Manage Subscription" → Stripe Portal link in dashboard
 
 **Phase 4 — Homepage & Polish:**
-- Full homepage (hero, featured templates, how it works, pricing comparison)
-- Pricing page with feature matrix and FAQ
-- Framer Motion animations (card hover, staggered reveals, scroll-triggered)
-- Responsive testing at all breakpoints
+- Upgrade homepage hero with animation/illustration
+- Featured templates section, "How It Works", pricing comparison
+- Full pricing page with feature matrix and FAQ
+- Framer Motion micro-animations (button transitions, scroll-triggered reveals)
+- Responsive testing at all breakpoints (320px, 768px, 1024px, 1440px)
 - End-to-end testing of all purchase and auth flows
 
 **Phase 5 — Content & Launch:**
@@ -47,6 +42,97 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stripe production mode
 - DNS configuration for `blocks.lauf.co`
 - Run through `PRODUCTION_CHECKLIST.md`
+
+---
+
+## [0.4.0] — 2026-02-08
+
+### Added
+
+#### Sanity CMS Integration (Phase 3)
+- Sanity v3 project created (ID: `h2660pmf`, dataset: `production`, workspace: `lauf-blocks`)
+- Embedded Sanity Studio at `/studio` via `NextStudio` (force-static, outside route groups)
+- `sanity.config.ts` with `structureTool` + `visionTool` plugins
+- `sanity.cli.ts` for CLI operations (`npx sanity schema deploy`, etc.)
+- Template document schema (19 fields across 6 groups: identity, pricing, categorization, visuals, prompts, metadata)
+- Industry document schema (4 fields: name, slug, description, icon)
+- AI Prompt object type (6 fields: title, description, promptText, targetFile, difficulty, tool)
+- Block Content portable text type (blocks, images, links, standard marks)
+- Schema barrel export in `src/sanity/schema-types/index.ts`
+- Sanity client (`src/sanity/lib/client.ts`) with stega-ready config for future visual editing
+- `urlFor()` image URL builder (`src/sanity/lib/image.ts`) using named `createImageUrlBuilder` import
+- 8 GROQ queries with shared fragments (`src/sanity/lib/queries.ts`):
+  - `TEMPLATES_QUERY`, `TEMPLATES_BY_TYPE_QUERY`, `TEMPLATES_BY_INDUSTRY_QUERY`
+  - `TEMPLATES_COUNT_QUERY`, `TEMPLATE_BY_SLUG_QUERY`, `FEATURED_TEMPLATES_QUERY`
+  - `TEMPLATE_SLUGS_QUERY`, `INDUSTRIES_QUERY`
+- `images.remotePatterns` for `cdn.sanity.io` in `next.config.ts`
+
+#### Seed Content
+- 5 industries published: Fitness, SaaS, Agency, Professional Services, E-commerce
+- 5 templates published with full content, industry references, and AI prompts:
+  - Starter Hero Section (free)
+  - SaaS Dashboard Pro ($79)
+  - Agency Portfolio ($49)
+  - Pricing Table Component ($29)
+  - Fitness Landing Page ($59)
+
+#### Template Browse Page (`/templates`)
+- Template card component with Framer Motion staggered fade-in and hover lift animation
+- Responsive 3-column grid layout
+- Filter bar with type tabs (All/Components/Sections/Pages/Full-Stack) and animated active pill
+- Industry dropdown filter
+- URL search params for shareable filter state (`?type=component&industry=saas`)
+- Empty state message when no templates match filters
+
+#### Template Detail Page (`/templates/[slug]`)
+- `generateStaticParams` from Sanity slugs for static generation
+- Dynamic `generateMetadata` per template
+- Hero section with large image (heroImage fallback to thumbnail)
+- Features list with checkmark icons
+- "What's Included" section with square bullet list
+- Screenshot gallery
+- AI Prompts section with expandable accordion:
+  - Difficulty badges (color-coded: green/yellow/red)
+  - Tool badges (Claude Code, Cursor, Any)
+  - Locked state with purchase prompt and lock icon
+  - Unlocked state showing full prompt text in dark code block
+- Sticky sidebar with template header, CTA, and metadata (version, file size, setup time, tech stack)
+- Mobile-optimized CTA at bottom of page
+- Breadcrumb navigation
+
+#### Template CTA Component
+- Entitlement-aware: shows "Sign In to Download" / "Buy for $X" / "View All Plans"
+- Server component checking auth status
+
+#### User Dashboard (`/dashboard`)
+- Subscription status card (Lifetime / Monthly / None with renewal date)
+- Templates owned stat (All Access or individual count)
+- Downloads this month stat
+- Quick action cards (Browse Templates, My Downloads)
+- Upgrade prompt for users without subscriptions
+
+#### Downloads Page (`/dashboard/downloads`)
+- Purchased templates list with download buttons per item
+- "Updates until" date display for individual purchases
+- All-access message for subscription holders
+- Download history table (template name, version, date/time)
+- Download button client component using `useTransition` + server action
+
+### Changed
+- `next.config.ts` updated with Sanity CDN image patterns
+- `.env.example` expanded with `NEXT_PUBLIC_SANITY_STUDIO_URL` and `SANITY_REVALIDATE_SECRET`
+- Browse page upgraded from placeholder to full Sanity-powered grid with filtering
+- Detail page upgraded from placeholder to full template marketing layout
+- Dashboard upgraded from placeholder to real Prisma-powered stats and actions
+- Downloads page upgraded from placeholder to purchase list and history table
+
+### Dependencies Added
+- `next-sanity` (Sanity client, `defineQuery`, `NextStudio`, studio exports)
+- `sanity` (Studio framework, `defineType`/`defineField`/`defineArrayMember`)
+- `@sanity/image-url` (image URL builder)
+- `@sanity/icons` (schema type icons for Studio)
+- `@sanity/vision` (GROQ query playground plugin)
+- `styled-components` (peer dependency for Studio UI)
 
 ---
 

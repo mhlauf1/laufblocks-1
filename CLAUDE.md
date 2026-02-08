@@ -21,15 +21,16 @@ npm run lint         # ESLint (flat config, ESLint 9)
 npx prisma migrate dev --name [name]   # Run database migration
 npx prisma generate                    # Regenerate Prisma client after schema changes
 npx prisma studio                      # Open Prisma Studio GUI
+npx sanity schema deploy               # Deploy Sanity schema to cloud (for MCP tools)
 stripe listen --forward-to localhost:3000/api/webhooks/stripe  # Forward Stripe webhooks locally
 ```
 
 ## Current State
 
-The project is in **Phase 2 (Payments & Commerce) — code complete**. All code builds and lints cleanly. Runtime testing requires PostgreSQL, Stripe test keys, and Cloudflare R2 credentials.
+The project is in **Phase 3 (Product Experience) — code complete**. All code builds and lints cleanly (21 routes). Runtime testing requires PostgreSQL, Stripe test keys, and Cloudflare R2 credentials. Sanity CMS is live with seed content.
 
 ### What's built:
-- `src/` directory with 3 route groups, 17 routes, all building successfully
+- `src/` directory with 3 route groups + embedded Studio, 21 routes, all building successfully
 - Design system: Fraunces + Sora + JetBrains Mono fonts, warm neutral tokens, Tailwind 4 theme bridge
 - Prisma 7 schema (7 models, 2 enums) with lazy-initialized client singleton
 - Auth.js v5 with 4 providers (Credentials, Resend, Google, GitHub) + PrismaAdapter
@@ -42,6 +43,15 @@ The project is in **Phase 2 (Payments & Commerce) — code complete**. All code 
 - Gated download route with entitlement check + dual rate limiting + audit logging
 - Stripe Customer Portal integration
 - Server actions for checkout, download, and portal flows
+- Sanity v3 embedded Studio at `/studio` (project `h2660pmf`, dataset `production`, workspace `lauf-blocks`)
+- Sanity schemas: Template (19 fields, 6 groups), Industry (4 fields), AI Prompt object (6 fields), Block Content (portable text)
+- Sanity client with GROQ queries (8 queries with shared fragments for images and card fields)
+- Template browse page (`/templates`) with type tabs + industry dropdown filtering via URL search params
+- Template detail page (`/templates/[slug]`) with hero, features, includes, screenshots, AI prompts (gated), sidebar CTA
+- User dashboard (`/dashboard`) with subscription status, purchase count, download stats, upgrade prompts
+- Downloads page (`/dashboard/downloads`) with purchased templates list, download buttons, download history table
+- Framer Motion animations on template cards (staggered fade-in, hover lift) and filter bar (animated pill)
+- Seed content: 5 industries, 5 templates with AI prompts (all published in Sanity)
 
 ### What's needed to run locally:
 1. Create `.env.local` from `.env.example`
@@ -51,16 +61,17 @@ The project is in **Phase 2 (Payments & Commerce) — code complete**. All code 
 5. Configure OAuth credentials (Google, GitHub) and Resend API key
 6. Set Stripe test keys (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, price IDs)
 7. Set R2 credentials (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`)
+8. Set Sanity env vars (`NEXT_PUBLIC_SANITY_PROJECT_ID=h2660pmf`, `NEXT_PUBLIC_SANITY_DATASET=production`)
 
-### What's next (Phase 3):
-- Sanity Studio setup with Template, Industry, AI Prompt schemas
-- Template browse page with filtering and grid
-- Template detail page with purchase integration
-- User dashboard with subscription status, download history
-- "Buy" button and pricing card components
-
-### Remaining dependencies to install:
-- Sanity client (`next-sanity`, `@sanity/image-url`)
+### What's next (Phase 4):
+- Upgrade homepage hero with animation/illustration
+- Featured templates section on homepage
+- "How It Works" and pricing comparison sections
+- Full pricing page with feature matrix and FAQ
+- Framer Motion micro-animations (card hover states, scroll-triggered reveals, button transitions)
+- Responsive testing at all breakpoints
+- End-to-end testing of all purchase and auth flows
+- ISR caching on template pages (60-second revalidation)
 
 ## MCP Servers
 
@@ -68,6 +79,7 @@ Configured in `.mcp.json`:
 
 1. **next-devtools-mcp** — Call its `init` tool at the start of every session. Provides runtime diagnostics, error detection, route inspection.
 2. **Stripe MCP** (`https://mcp.stripe.com`) — Use for Stripe API operations and documentation search.
+3. **Sanity MCP** — Content management operations. Workspace name is `lauf-blocks` (not `default`). Always specify `workspaceName: "lauf-blocks"` in MCP calls that require it.
 
 ## Architecture
 
@@ -84,13 +96,30 @@ Configured in `.mcp.json`:
 
 ```
 src/app/
-├── (marketing)/     # Public: homepage, /templates, /pricing
+├── (marketing)/     # Public: homepage, /templates, /templates/[slug], /pricing
 ├── (auth)/          # Minimal layout: /auth/sign-in, sign-up, verify, error
 ├── (dashboard)/     # Protected (via proxy.ts): /dashboard, /dashboard/downloads
 ├── checkout/success/
+├── studio/[[...tool]]/  # Embedded Sanity Studio (outside route groups)
 ├── api/auth/        # Auth.js route handler
+├── api/checkout/    # Stripe checkout session creation
+├── api/webhooks/stripe/ # Stripe webhook handler
+├── api/portal/      # Stripe Customer Portal
+├── api/download/[slug]/ # Gated file downloads
 └── not-found.tsx    # Custom 404
 ```
+
+### Sanity Configuration
+
+- **Project ID:** `h2660pmf`
+- **Dataset:** `production`
+- **Workspace name:** `lauf-blocks`
+- **Studio URL:** `/studio` (embedded via NextStudio)
+- **API version:** `2024-12-01`
+- **Schema types:** Template, Industry, aiPrompt, blockContent
+- **Root configs:** `sanity.config.ts` and `sanity.cli.ts` at project root
+- **Client/queries:** `src/sanity/lib/` (client.ts, image.ts, queries.ts)
+- **Schema files:** `src/sanity/schema-types/` (documents/ + objects/)
 
 ### Entitlement Check Cascade
 
@@ -129,6 +158,16 @@ Every download request runs through this order:
 
 - Installed version is Zod 4.x (not 3.x). Use `error.issues` not `error.errors`.
 - Validation messages: `z.string().email("message")`, `z.string().min(8, "message")`.
+
+### Sanity v3
+
+- **`sanity.config.ts`** must have `"use client"` directive at the top.
+- **Workspace name** is `lauf-blocks` (not `default`). MCP tools require `workspaceName: "lauf-blocks"`.
+- **Image imports:** Use named import `{ createImageUrlBuilder }` from `@sanity/image-url` (default export is deprecated).
+- **Schema definitions:** Use `defineType`, `defineField`, `defineArrayMember` from `sanity` package.
+- **GROQ queries:** Use `defineQuery` from `next-sanity` for type-safe queries.
+- **Studio route** at `/studio` is outside all route groups — inherits only root layout.
+- **`stega.studioUrl`** configured in client for future visual editing support.
 
 ## Code Patterns
 
