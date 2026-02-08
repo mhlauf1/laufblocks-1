@@ -1,8 +1,8 @@
 # Lauf Blocks — Architecture
 
-> **Version:** 0.2.0
+> **Version:** 0.4.0
 > **Last Updated:** 2026-02-08
-> **Status:** Phase 1 Complete (Foundation)
+> **Status:** Phase 3 Complete (Product Experience)
 
 ---
 
@@ -81,7 +81,7 @@ Files marked with ✅ exist. Files marked with 📋 are planned for future phase
 ```
 lauf-blocks/
 ├── .mcp.json                    # ✅ MCP server configs for Claude Code
-├── .env.example                 # ✅ All 18 env vars with placeholders
+├── .env.example                 # ✅ All 20 env vars with placeholders
 ├── CLAUDE.md                    # ✅ Claude Code project instructions
 ├── SPEC.md                      # ✅ Full project specification
 ├── ARCHITECTURE.md              # ✅ This file
@@ -90,9 +90,11 @@ lauf-blocks/
 ├── DEVELOPMENT_PHASES.md        # ✅ Phased build plan
 ├── CONTENT_STRATEGY.md          # ✅ Build-in-public content plan
 │
+├── sanity.config.ts             # ✅ Sanity Studio config (structureTool + visionTool)
+├── sanity.cli.ts                # ✅ Sanity CLI config (projectId, dataset)
 ├── prisma.config.ts             # ✅ Prisma 7 datasource config (project root)
 ├── proxy.ts                     # ✅ Next.js 16 proxy (replaces middleware)
-├── next.config.ts               # ✅ Next.js configuration
+├── next.config.ts               # ✅ Next.js config (+ cdn.sanity.io image patterns)
 ├── tsconfig.json                # ✅ TypeScript config (@/ → src/)
 ├── package.json                 # ✅ Dependencies and scripts
 │
@@ -103,10 +105,28 @@ lauf-blocks/
 ├── src/
 │   ├── auth.ts                  # ✅ Auth.js v5 config (4 providers)
 │   │
+│   ├── sanity/
+│   │   ├── schema-types/
+│   │   │   ├── index.ts         # ✅ Barrel export (schemaTypes array)
+│   │   │   ├── documents/
+│   │   │   │   ├── template.ts  # ✅ Template schema (19 fields, 6 groups)
+│   │   │   │   └── industry.ts  # ✅ Industry schema (4 fields)
+│   │   │   └── objects/
+│   │   │       ├── ai-prompt.ts # ✅ AI Prompt object (6 fields)
+│   │   │       └── block-content.ts # ✅ Portable text definition
+│   │   └── lib/
+│   │       ├── client.ts        # ✅ Sanity client (next-sanity, stega-ready)
+│   │       ├── image.ts         # ✅ urlFor() image URL builder
+│   │       └── queries.ts       # ✅ 8 GROQ queries with shared fragments
+│   │
 │   ├── app/
 │   │   ├── layout.tsx           # ✅ Root layout (fonts, metadata)
 │   │   ├── globals.css          # ✅ Design tokens + Tailwind 4 @theme
 │   │   ├── not-found.tsx        # ✅ Custom 404
+│   │   │
+│   │   ├── studio/
+│   │   │   └── [[...tool]]/
+│   │   │       └── page.tsx     # ✅ Embedded Sanity Studio (NextStudio)
 │   │   │
 │   │   ├── (marketing)/         # ✅ Public pages group
 │   │   │   ├── layout.tsx       # ✅ Header + Footer wrapper
@@ -114,9 +134,9 @@ lauf-blocks/
 │   │   │   ├── pricing/
 │   │   │   │   └── page.tsx     # ✅ Pricing (placeholder)
 │   │   │   └── templates/
-│   │   │       ├── page.tsx     # ✅ Browse (placeholder)
+│   │   │       ├── page.tsx     # ✅ Browse with filtering + grid
 │   │   │       └── [slug]/
-│   │   │           └── page.tsx # ✅ Template detail (placeholder)
+│   │   │           └── page.tsx # ✅ Template detail (full layout)
 │   │   │
 │   │   ├── (auth)/              # ✅ Auth pages group
 │   │   │   ├── layout.tsx       # ✅ Minimal centered layout
@@ -133,13 +153,13 @@ lauf-blocks/
 │   │   ├── (dashboard)/         # ✅ Protected pages group
 │   │   │   ├── layout.tsx       # ✅ Sidebar + content layout
 │   │   │   └── dashboard/
-│   │   │       ├── page.tsx     # ✅ Overview (placeholder)
+│   │   │       ├── page.tsx     # ✅ Overview (stats, actions, upgrade)
 │   │   │       └── downloads/
-│   │   │           └── page.tsx # ✅ Downloads (placeholder)
+│   │   │           └── page.tsx # ✅ Downloads (purchases + history)
 │   │   │
 │   │   ├── checkout/
 │   │   │   └── success/
-│   │   │       └── page.tsx     # ✅ Checkout success (placeholder)
+│   │   │       └── page.tsx     # ✅ Checkout success with session verification
 │   │   │
 │   │   └── api/
 │   │       ├── auth/
@@ -147,20 +167,20 @@ lauf-blocks/
 │   │       │       └── route.ts # ✅ Auth.js API route
 │   │       ├── webhooks/
 │   │       │   └── stripe/
-│   │       │       └── route.ts # 📋 Phase 2: Stripe webhooks
+│   │       │       └── route.ts # ✅ Stripe webhook handler (4 events)
 │   │       ├── checkout/
-│   │       │   └── route.ts     # 📋 Phase 2: Checkout sessions
+│   │       │   └── route.ts     # ✅ Checkout session creation (3 tiers)
 │   │       ├── portal/
-│   │       │   └── route.ts     # 📋 Phase 2: Stripe portal
+│   │       │   └── route.ts     # ✅ Stripe Customer Portal session
 │   │       └── download/
 │   │           └── [slug]/
-│   │               └── route.ts # 📋 Phase 2: Gated downloads
+│   │               └── route.ts # ✅ Gated download (entitlement + rate limit)
 │   │
 │   ├── actions/
 │   │   ├── auth.ts              # ✅ signUp, signIn, magicLink actions
-│   │   ├── checkout.ts          # 📋 Phase 2
-│   │   ├── download.ts          # 📋 Phase 2
-│   │   └── portal.ts            # 📋 Phase 2
+│   │   ├── checkout.ts          # ✅ createCheckoutSession action
+│   │   ├── download.ts          # ✅ initiateDownload action
+│   │   └── portal.ts            # ✅ redirectToPortal action
 │   │
 │   ├── components/
 │   │   ├── layout/
@@ -173,33 +193,31 @@ lauf-blocks/
 │   │   │   ├── sign-up-form.tsx # ✅ Registration form
 │   │   │   ├── oauth-buttons.tsx# ✅ Google + GitHub buttons
 │   │   │   └── user-menu.tsx    # ✅ Avatar dropdown
-│   │   ├── ui/                  # 📋 Phase 3-4: Shared UI primitives
-│   │   ├── templates/           # 📋 Phase 3: Template components
-│   │   ├── checkout/            # 📋 Phase 2: Payment components
-│   │   └── dashboard/           # 📋 Phase 3: Dashboard components
+│   │   ├── templates/
+│   │   │   ├── template-card.tsx# ✅ Card with Framer Motion animation
+│   │   │   ├── template-grid.tsx# ✅ Responsive 3-col grid
+│   │   │   ├── filter-bar.tsx   # ✅ Type tabs + industry dropdown
+│   │   │   ├── prompt-list.tsx  # ✅ Expandable prompts (gated)
+│   │   │   └── template-cta.tsx # ✅ Buy/download CTA (entitlement-aware)
+│   │   ├── dashboard/
+│   │   │   └── download-button.tsx # ✅ Download trigger (client)
+│   │   ├── ui/                  # 📋 Phase 4: Shared UI primitives
+│   │   └── checkout/            # 📋 Phase 4: Pricing cards
 │   │
 │   ├── lib/
 │   │   ├── prisma.ts            # ✅ Lazy Proxy-based singleton
 │   │   ├── auth-utils.ts        # ✅ hashPassword, getCurrentUser
 │   │   ├── utils.ts             # ✅ cn() utility (clsx + tailwind-merge)
-│   │   ├── stripe.ts            # 📋 Phase 2
-│   │   ├── r2.ts                # 📋 Phase 2
-│   │   ├── entitlements.ts      # 📋 Phase 2
-│   │   └── sanity/              # 📋 Phase 3
-│   │       ├── client.ts
-│   │       ├── queries.ts
-│   │       └── types.ts
+│   │   ├── stripe.ts            # ✅ Stripe SDK lazy singleton
+│   │   ├── r2.ts                # ✅ R2 client + presigned URLs
+│   │   ├── entitlements.ts      # ✅ 5-step access cascade
+│   │   └── rate-limit.ts        # ✅ In-memory sliding window limiter
 │   │
 │   └── types/
-│       └── index.ts             # ✅ Prisma type re-exports
-│
-├── sanity/                      # 📋 Phase 3: Sanity Studio
-│   ├── sanity.config.ts
-│   ├── sanity.cli.ts
-│   └── schemas/
+│       └── index.ts             # ✅ Prisma + entitlement type re-exports
 │
 └── public/
-    └── images/                  # 📋 Phase 3-5: Template screenshots
+    └── images/                  # 📋 Phase 5: Template screenshots
 ```
 
 ---

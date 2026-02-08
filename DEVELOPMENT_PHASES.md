@@ -1,7 +1,7 @@
 # Lauf Blocks — Development Phases
 
 > **Last Updated:** 2026-02-08
-> **Current Phase:** Phase 2 — Payments & Commerce (code complete, needs Stripe test keys + R2 bucket for runtime testing)
+> **Current Phase:** Phase 3 Complete — Product Experience (Sanity CMS, browse/detail pages, dashboard all built; ISR caching remaining)
 > **Target MVP Launch:** ~2-3 weeks from start
 
 ---
@@ -22,7 +22,7 @@
 - [x] Push initial commit with all spec documents
 - [ ] Set up Vercel project and connect to GitHub
 - [ ] Create Stripe account (or configure existing) with test mode
-- [ ] Create Sanity project and dataset
+- [x] Create Sanity project and dataset
 - [ ] Set up Cloudflare R2 bucket
 - [ ] Set up Resend account for transactional email
 - [ ] Create `.env.local` with all environment variables populated
@@ -167,7 +167,7 @@
 
 ---
 
-## Phase 3: Product Experience
+## Phase 3: Product Experience _(Code Complete)_
 
 **Duration:** 3-4 days
 **Goal:** Sanity CMS, template browse/detail pages, user dashboard
@@ -176,72 +176,72 @@
 
 #### Sanity Setup
 
-- [ ] Initialize Sanity Studio (embedded or separate)
-- [ ] Define schemas:
-  - [ ] Template document
-  - [ ] Industry document
-  - [ ] AI Prompt object type
-  - [ ] Block Content type
-- [ ] Create Sanity client (`src/lib/sanity/client.ts`)
-- [ ] Write GROQ queries (`src/lib/sanity/queries.ts`):
-  - [ ] All published templates (with filters)
-  - [ ] Single template by slug
-  - [ ] Templates by type
-  - [ ] Templates by industry
-  - [ ] Featured templates (for homepage)
-- [ ] Populate Sanity with seed data:
-  - [ ] 3-5 industries (Fitness, SaaS, Agency, Professional Services, E-commerce)
-  - [ ] 3-5 template entries with full content
-  - [ ] AI prompts for each template
+- [x] Initialize Sanity Studio (embedded at /studio)
+- [x] Define schemas:
+  - [x] Template document (19 fields, 6 groups)
+  - [x] Industry document (4 fields)
+  - [x] AI Prompt object type (6 fields)
+  - [x] Block Content type (portable text)
+- [x] Create Sanity client (`src/sanity/lib/client.ts`)
+- [x] Write GROQ queries (`src/sanity/lib/queries.ts`):
+  - [x] All published templates (with filters)
+  - [x] Single template by slug
+  - [x] Templates by type
+  - [x] Templates by industry
+  - [x] Featured templates (for homepage)
+- [x] Populate Sanity with seed data:
+  - [x] 5 industries (Fitness, SaaS, Agency, Professional Services, E-commerce)
+  - [x] 5 template entries with full content
+  - [x] AI prompts for each template (2-3 per template)
 
 #### Browse Page (`/templates`)
 
-- [ ] Build template grid component (responsive, card-based)
-- [ ] Build template card component:
-  - [ ] Thumbnail image
-  - [ ] Title + short description
-  - [ ] Type badge (component / section / page / full-stack)
-  - [ ] Price or "Free" tag
-  - [ ] Industry tags
-- [ ] Build filter bar:
-  - [ ] Type tabs (All, Components, Sections, Pages, Full-Stack)
-  - [ ] Industry dropdown/tag filter
-- [ ] Implement filtering with URL search params (shareable filter state)
-- [ ] Add staggered fade-in animation for grid items
+- [x] Build template grid component (responsive, card-based)
+- [x] Build template card component:
+  - [x] Thumbnail image
+  - [x] Title + short description
+  - [x] Type badge (component / section / page / full-stack)
+  - [x] Price or "Free" tag
+  - [x] Industry tags
+- [x] Build filter bar:
+  - [x] Type tabs (All, Components, Sections, Pages, Full-Stack)
+  - [x] Industry dropdown/tag filter
+- [x] Implement filtering with URL search params (shareable filter state)
+- [x] Add staggered fade-in animation for grid items
 - [ ] ISR caching (60-second revalidation)
 
 #### Detail Page (`/templates/[slug]`)
 
-- [ ] Build hero section (large screenshot or carousel)
-- [ ] Build description section (rich text from Sanity)
-- [ ] Build tech stack display
-- [ ] Build screenshot gallery with lightbox
-- [ ] Build AI prompts preview section:
-  - [ ] Show prompt titles and descriptions
-  - [ ] Indicate difficulty levels
-  - [ ] Show which tool each prompt works with
-  - [ ] Gated: full prompt text only visible after purchase
-- [ ] Build "What's Included" section
-- [ ] Build pricing/CTA section:
-  - [ ] Dynamic based on user entitlement state
-  - [ ] "Buy" / "Subscribe" / "Download" / "Sign in to purchase"
-- [ ] Build setup time and file size metadata display
+- [x] Build hero section (large screenshot or carousel)
+- [x] Build description section (rich text from Sanity)
+- [x] Build tech stack display
+- [x] Build screenshot gallery with lightbox
+- [x] Build AI prompts preview section:
+  - [x] Show prompt titles and descriptions
+  - [x] Indicate difficulty levels
+  - [x] Show which tool each prompt works with
+  - [x] Gated: full prompt text only visible after purchase
+- [x] Build "What's Included" section
+- [x] Build pricing/CTA section:
+  - [x] Dynamic based on user entitlement state
+  - [x] "Buy" / "Subscribe" / "Download" / "Sign in to purchase"
+- [x] Build setup time and file size metadata display
 - [ ] ISR for Sanity content, dynamic for purchase state
 
 #### User Dashboard (`/dashboard`)
 
-- [ ] Build dashboard overview page:
-  - [ ] Subscription status card (plan type, renewal date, or "no subscription")
-  - [ ] Quick stats (templates owned, downloads this month)
-- [ ] Build purchased templates grid:
-  - [ ] All templates user has access to (purchases + subscription)
-  - [ ] Download button per template
-  - [ ] "Updates until" date for individual purchases
-- [ ] Build download history table
-- [ ] Build subscription management section:
-  - [ ] Current plan display
+- [x] Build dashboard overview page:
+  - [x] Subscription status card (plan type, renewal date, or "no subscription")
+  - [x] Quick stats (templates owned, downloads this month)
+- [x] Build purchased templates grid:
+  - [x] All templates user has access to (purchases + subscription)
+  - [x] Download button per template
+  - [x] "Updates until" date for individual purchases
+- [x] Build download history table
+- [x] Build subscription management section:
+  - [x] Current plan display
   - [ ] "Manage Subscription" → Stripe Portal
-  - [ ] Upgrade prompts (individual → monthly, monthly → lifetime)
+  - [x] Upgrade prompts (individual → monthly, monthly → lifetime)
 
 ### Deliverables
 
